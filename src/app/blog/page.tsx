@@ -122,7 +122,7 @@ export default async function BlogIndexPage() {
                       </span>
                     </div>
 
-                    <h2 className="m-0 mb-[12px] text-[24px] max-sm:text-[20px] font-bold text-[var(--color-ink)] group-hover:text-white transition-colors leading-[1.25]">
+                    <h2 className="m-0 mb-[12px] text-[24px] max-sm:text-[20px] font-bold text-[#0b0c0c] group-hover:opacity-75 transition-opacity leading-[1.25]">
                       <a href={`/blog/${post.slug}`}>{post.title}</a>
                     </h2>
 

@@ -115,10 +115,12 @@ function ContactFormInner() {
             "Something went wrong submitting your request. Please try again."
         );
       }
-    } catch (err: any) {
+    } catch (err: unknown) {
       setSubmitStatus("error");
       setStatusMessage(
-        err.message || "Network error. Please check your connection and try again."
+        err instanceof Error
+          ? err.message
+          : "Network error. Please check your connection and try again."
       );
     }
   };
@@ -127,20 +129,20 @@ function ContactFormInner() {
     return (
       <div className="contact-form p-[42px] border border-[var(--border)] rounded-[var(--radius-md)] bg-[var(--card-bg)] max-sm:p-[24px] max-sm:rounded-[18px]">
         <div className="flex flex-col items-start gap-4">
-          <div className="w-12 h-12 rounded-full bg-[#10b981]/15 text-[#10b981] flex items-center justify-center text-xl font-bold">
+          <div className="w-12 h-12 rounded-full bg-[#0b0c0c] text-white flex items-center justify-center text-xl font-bold">
             ✓
           </div>
           <div>
-            <h3 className="text-[20px] font-semibold text-[var(--color-ink)] mb-2">
+            <h3 className="text-[20px] font-semibold text-[#0b0c0c] mb-2">
               Submission Received!
             </h3>
-            <p className="text-[var(--color-text)] text-[14px] leading-relaxed mb-4">
+            <p className="text-[var(--text)] text-[14px] leading-relaxed mb-4">
               {statusMessage}
             </p>
             {serviceSlug && (
-              <p className="text-[13px] text-[var(--color-muted)] mb-4">
+              <p className="text-[13px] text-[var(--muted)] mb-4">
                 Service Context:{" "}
-                <span className="font-medium text-[var(--color-ink)]">{serviceSlug}</span>
+                <span className="font-medium text-[#0b0c0c]">{serviceSlug}</span>
               </p>
             )}
           </div>
@@ -166,9 +168,9 @@ function ContactFormInner() {
       noValidate
     >
       {serviceSlug && (
-        <div className="mb-[18px] p-[12px_16px] bg-[rgba(255,255,255,0.04)] border border-dashed border-[var(--border-dashed)] rounded-[10px] text-[13px] text-[var(--color-text)]">
+        <div className="mb-[18px] p-[12px_16px] bg-[var(--paper)] border border-dashed border-[var(--border-dashed)] rounded-[10px] text-[13px] text-[var(--text)]">
           Inquiry regarding:{" "}
-          <span className="font-semibold text-[var(--color-ink)]">{serviceSlug}</span>
+          <span className="font-semibold text-[#0b0c0c]">{serviceSlug}</span>
         </div>
       )}
 
@@ -178,12 +180,12 @@ function ContactFormInner() {
           type="text"
           placeholder="Full Name*"
           {...register("name")}
-          className={`w-full h-[60px] px-[22px] border border-dashed ${
+          className={`w-full h-[56px] px-[20px] border border-dashed ${
             errors.name ? "border-red-500" : "border-[var(--border-dashed)]"
-          } rounded-[10px] bg-[var(--input-bg)] text-[var(--color-ink)] text-[13px] outline-none placeholder-[#66666c] focus:border-[var(--color-ink)] focus:ring-2 focus:ring-white/10 max-sm:h-[54px]`}
+          } rounded-[10px] bg-[var(--input-bg)] text-[#0b0c0c] text-[14px] outline-none placeholder-[#9b9ba1] focus:border-[#0b0c0c] focus:ring-2 focus:ring-black/5 max-sm:h-[52px]`}
         />
         {errors.name && (
-          <span className="text-red-400 text-[12px] mt-1 block">
+          <span className="text-red-600 text-[12px] mt-1 block">
             {errors.name.message}
           </span>
         )}
@@ -195,12 +197,12 @@ function ContactFormInner() {
           type="email"
           placeholder="Email*"
           {...register("email")}
-          className={`w-full h-[60px] px-[22px] border border-dashed ${
+          className={`w-full h-[56px] px-[20px] border border-dashed ${
             errors.email ? "border-red-500" : "border-[var(--border-dashed)]"
-          } rounded-[10px] bg-[var(--input-bg)] text-[var(--color-ink)] text-[13px] outline-none placeholder-[#66666c] focus:border-[var(--color-ink)] focus:ring-2 focus:ring-white/10 max-sm:h-[54px]`}
+          } rounded-[10px] bg-[var(--input-bg)] text-[#0b0c0c] text-[14px] outline-none placeholder-[#9b9ba1] focus:border-[#0b0c0c] focus:ring-2 focus:ring-black/5 max-sm:h-[52px]`}
         />
         {errors.email && (
-          <span className="text-red-400 text-[12px] mt-1 block">
+          <span className="text-red-600 text-[12px] mt-1 block">
             {errors.email.message}
           </span>
         )}
@@ -210,9 +212,9 @@ function ContactFormInner() {
         <span className="sr-only">Phone</span>
         <input
           type="tel"
-          placeholder="🇺🇸  +1 Phone"
+          placeholder="+234 / +1 Phone"
           {...register("phone")}
-          className="w-full h-[60px] px-[22px] border border-dashed border-[var(--border-dashed)] rounded-[10px] bg-[var(--input-bg)] text-[var(--color-ink)] text-[13px] outline-none placeholder-[#66666c] focus:border-[var(--color-ink)] focus:ring-2 focus:ring-white/10 max-sm:h-[54px]"
+          className="w-full h-[56px] px-[20px] border border-dashed border-[var(--border-dashed)] rounded-[10px] bg-[var(--input-bg)] text-[#0b0c0c] text-[14px] outline-none placeholder-[#9b9ba1] focus:border-[#0b0c0c] focus:ring-2 focus:ring-black/5 max-sm:h-[52px]"
         />
       </label>
 
@@ -221,13 +223,13 @@ function ContactFormInner() {
           <span className="sr-only">How did you hear about us</span>
           <select
             {...register("source")}
-            className="w-full h-[60px] px-[22px] border border-dashed border-[var(--border-dashed)] rounded-[10px] bg-[var(--input-bg)] text-[var(--color-ink)] text-[13px] outline-none focus:border-[var(--color-ink)] focus:ring-2 focus:ring-white/10 max-sm:h-[54px]"
+            className="w-full h-[56px] px-[20px] border border-dashed border-[var(--border-dashed)] rounded-[10px] bg-[var(--input-bg)] text-[#0b0c0c] text-[14px] outline-none focus:border-[#0b0c0c] focus:ring-2 focus:ring-black/5 max-sm:h-[52px]"
           >
-            <option value="" className="bg-[#141416] text-[#a8a8ad]">How did you hear about us</option>
-            <option value="Instagram" className="bg-[#141416] text-[#f5f5f5]">Instagram</option>
-            <option value="Referral" className="bg-[#141416] text-[#f5f5f5]">Referral</option>
-            <option value="Google Search" className="bg-[#141416] text-[#f5f5f5]">Google Search</option>
-            <option value="LinkedIn" className="bg-[#141416] text-[#f5f5f5]">LinkedIn</option>
+            <option value="">How did you hear about us</option>
+            <option value="Instagram">Instagram</option>
+            <option value="Referral">Referral</option>
+            <option value="Google Search">Google Search</option>
+            <option value="LinkedIn">LinkedIn</option>
           </select>
         </label>
 
@@ -235,12 +237,12 @@ function ContactFormInner() {
           <span className="sr-only">What is your budget</span>
           <select
             {...register("budget")}
-            className="w-full h-[60px] px-[22px] border border-dashed border-[var(--border-dashed)] rounded-[10px] bg-[var(--input-bg)] text-[var(--color-ink)] text-[13px] outline-none focus:border-[var(--color-ink)] focus:ring-2 focus:ring-white/10 max-sm:h-[54px]"
+            className="w-full h-[56px] px-[20px] border border-dashed border-[var(--border-dashed)] rounded-[10px] bg-[var(--input-bg)] text-[#0b0c0c] text-[14px] outline-none focus:border-[#0b0c0c] focus:ring-2 focus:ring-black/5 max-sm:h-[52px]"
           >
-            <option value="" className="bg-[#141416] text-[#a8a8ad]">What is your budget</option>
-            <option value="$1,000 - $5,000" className="bg-[#141416] text-[#f5f5f5]">$1,000 - $5,000</option>
-            <option value="$5,000 - $10,000" className="bg-[#141416] text-[#f5f5f5]">$5,000 - $10,000</option>
-            <option value="$10,000+" className="bg-[#141416] text-[#f5f5f5]">$10,000+</option>
+            <option value="">What is your budget</option>
+            <option value="$1,000 - $5,000">$1,000 - $5,000</option>
+            <option value="$5,000 - $10,000">$5,000 - $10,000</option>
+            <option value="$10,000+">$10,000+</option>
           </select>
         </label>
       </div>
@@ -248,29 +250,28 @@ function ContactFormInner() {
       <label className="block mb-[18px]">
         <span className="sr-only">Message</span>
         <textarea
-          rows={7}
-          placeholder="Message"
+          rows={6}
+          placeholder="Tell us about your project"
           {...register("message")}
-          className="w-full min-h-[170px] p-[24px_22px] border border-dashed border-[var(--border-dashed)] rounded-[10px] bg-[var(--input-bg)] text-[var(--color-ink)] text-[13px] outline-none resize-y placeholder-[#66666c] focus:border-[var(--color-ink)] focus:ring-2 focus:ring-white/10"
+          className="w-full min-h-[160px] p-[20px] border border-dashed border-[var(--border-dashed)] rounded-[10px] bg-[var(--input-bg)] text-[#0b0c0c] text-[14px] outline-none resize-y placeholder-[#9b9ba1] focus:border-[#0b0c0c] focus:ring-2 focus:ring-black/5"
         ></textarea>
       </label>
 
-      {/* Selected Files Preview */}
       {selectedFiles.length > 0 && (
         <div className="mb-[18px] flex flex-wrap gap-2">
           {selectedFiles.map((file, idx) => (
             <div
               key={idx}
-              className="inline-flex items-center gap-2 px-3 py-1.5 bg-[rgba(255,255,255,0.06)] border border-[var(--border)] rounded-[8px] text-[12px] text-[var(--color-text)]"
+              className="inline-flex items-center gap-2 px-3 py-1.5 bg-[var(--paper)] border border-[var(--border)] rounded-[8px] text-[12px] text-[var(--text)]"
             >
               <span className="truncate max-w-[180px]">{file.name}</span>
-              <span className="text-[var(--color-muted)]">
+              <span className="text-[var(--muted)]">
                 ({(file.size / (1024 * 1024)).toFixed(1)}MB)
               </span>
               <button
                 type="button"
                 onClick={() => removeFile(idx)}
-                className="text-[var(--color-muted)] hover:text-red-400 font-bold ml-1"
+                className="text-[var(--muted)] hover:text-red-600 font-bold ml-1"
                 aria-label={`Remove file ${file.name}`}
               >
                 ✕
@@ -281,11 +282,11 @@ function ContactFormInner() {
       )}
 
       {fileError && (
-        <p className="text-red-400 text-[12px] mb-[18px]">{fileError}</p>
+        <p className="text-red-600 text-[12px] mb-[18px]">{fileError}</p>
       )}
 
-      <div className="form-actions flex items-center justify-between gap-[18px] mt-[28px] max-sm:flex-col max-sm:items-start">
-        <label className="file-link inline-flex items-center gap-[7px] text-[var(--color-muted)] text-[13px] cursor-pointer hover:text-[var(--color-ink)] transition-colors">
+      <div className="form-actions flex items-center justify-between gap-[18px] mt-[24px] max-sm:flex-col max-sm:items-start">
+        <label className="file-link inline-flex items-center gap-[7px] text-[var(--muted)] text-[13px] cursor-pointer hover:text-[#0b0c0c] transition-colors">
           <input
             type="file"
             multiple
@@ -297,16 +298,16 @@ function ContactFormInner() {
           <span aria-hidden="true">◎</span> Attach files (2 Files max - 5MB each)
         </label>
         <button
-          className="submit-button tega-btn tega-btn-outline min-w-[112px] px-[23px] cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+          className="px-[34px] py-[14px] bg-[#0b0c0c] text-white text-[14px] font-medium rounded-none hover:bg-[#1f2022] transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed max-sm:w-full"
           type="submit"
           disabled={submitStatus === "submitting"}
         >
-          {submitStatus === "submitting" ? "Submitting..." : "Submit"}
+          {submitStatus === "submitting" ? "Submitting..." : "Send"}
         </button>
       </div>
 
       {submitStatus === "error" && (
-        <div className="mt-[18px] p-[12px_16px] bg-red-950/40 border border-red-800 rounded-[10px] text-red-300 text-[13px]">
+        <div className="mt-[18px] p-[12px_16px] bg-red-50 border border-red-200 rounded-[10px] text-red-700 text-[13px]">
           {statusMessage}
         </div>
       )}
@@ -319,9 +320,9 @@ export function ContactForm() {
     <Suspense
       fallback={
         <div className="contact-form p-[42px] border border-[var(--border)] rounded-[var(--radius-md)] bg-[var(--card-bg)] max-sm:p-[20px] max-sm:rounded-[18px] animate-pulse">
-          <div className="h-10 bg-white/5 rounded mb-4"></div>
-          <div className="h-10 bg-white/5 rounded mb-4"></div>
-          <div className="h-24 bg-white/5 rounded mb-4"></div>
+          <div className="h-10 bg-black/5 rounded mb-4"></div>
+          <div className="h-10 bg-black/5 rounded mb-4"></div>
+          <div className="h-24 bg-black/5 rounded mb-4"></div>
         </div>
       }
     >

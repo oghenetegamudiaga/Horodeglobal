@@ -330,8 +330,8 @@ export default async function ServiceDetailPage({ params }: PageProps) {
           <div className="grid grid-cols-2 gap-[24px] max-lg:grid-cols-1">
             {deliverables.map((item, idx) => (
               <Reveal key={idx} delay={idx * 0.06}>
-                <div className="flex items-start gap-[14px] p-[20px] bg-[#141416] border border-[var(--border)] rounded-[14px] h-full">
-                  <span className="inline-flex items-center justify-center w-[26px] h-[26px] rounded-full bg-white text-black text-[12px] font-bold shrink-0 mt-[2px]">
+                <div className="flex items-start gap-[14px] p-[20px] bg-[var(--paper)] border border-[var(--border)] rounded-[14px] h-full">
+                  <span className="inline-flex items-center justify-center w-[26px] h-[26px] rounded-full bg-[#0b0c0c] text-white text-[12px] font-bold shrink-0 mt-[2px]">
                     ✓
                   </span>
                   <span className="text-[var(--color-ink)] text-[15px] font-medium leading-[1.4]">

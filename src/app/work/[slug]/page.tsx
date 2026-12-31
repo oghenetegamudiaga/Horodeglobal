@@ -294,8 +294,8 @@ export default async function ProjectDetailPage({ params }: PageProps) {
           <div className="grid grid-cols-3 gap-[18px] max-lg:grid-cols-1">
             {outcomesList.map((outcome, idx) => (
               <Reveal key={idx} delay={idx * 0.08}>
-                <div className="p-[22px] bg-[#141416] border border-[var(--border)] rounded-[14px] h-full">
-                  <span className="text-white text-[18px] font-bold block mb-[8px]">
+                <div className="p-[22px] bg-[var(--paper)] border border-[var(--border)] rounded-[14px] h-full">
+                  <span className="text-[#0b0c0c] text-[18px] font-bold block mb-[8px]">
                     0{idx + 1}.
                   </span>
                   <p className="m-0 text-[var(--color-text)] text-[14px] leading-[1.5] font-medium">

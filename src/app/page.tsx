@@ -1,13 +1,12 @@
 import React from "react";
 import type { Metadata } from "next";
-import Image from "next/image";
-import { ArrowUpRight } from "lucide-react";
+import Link from "next/link";
 import { EyebrowLabel } from "@/components/ui/EyebrowLabel";
 import { Button } from "@/components/ui/Button";
-import { ServiceCard } from "@/components/ui/ServiceCard";
 import { ProjectCard } from "@/components/ui/ProjectCard";
-import { HomeContactForm } from "@/components/home/HomeContactForm";
-import { HeroCarouselVideo } from "@/components/home/HeroCarouselVideo";
+import { EditorialServicesSection } from "@/components/home/EditorialServicesSection";
+import { ScrollFillStatement } from "@/components/home/ScrollFillStatement";
+import { InlineContactForm } from "@/components/home/InlineContactForm";
 import { Reveal } from "@/components/ui/Reveal";
 import {
   supabase,
@@ -16,6 +15,7 @@ import {
   getSiteContentMap,
   getSiteSettings,
   DEFAULT_SITE_CONTENT,
+  DEFAULT_SITE_SETTINGS,
 } from "@/lib/supabase";
 
 export const revalidate = 60;
@@ -28,14 +28,13 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-// Fallback seed data matching Milestone 1 static port
 const defaultServices: Service[] = [
   {
     id: "1",
     slug: "branding-strategy",
     name: "Branding & Strategy",
     one_liner:
-      "We craft brand identities and positioning systems that make your business clear, premium, and impossible to ignore.",
+      "Positioning, visual identity, messaging, and brand guidelines engineered to make your business clear, premium, and impossible to ignore.",
     icon: null,
     image_url: null,
     sort_order: 1,
@@ -45,7 +44,7 @@ const defaultServices: Service[] = [
     slug: "ui-ux-design",
     name: "UI/UX Design",
     one_liner:
-      "We bring expertise in all stages of design, from research to polished prototypes.",
+      "User research, wireframes, design systems, and interactive prototypes — built with obsessive attention to clarity, hierarchy, and flow.",
     icon: null,
     image_url: null,
     sort_order: 2,
@@ -55,7 +54,7 @@ const defaultServices: Service[] = [
     slug: "software-app-dev",
     name: "Software & App Dev",
     one_liner:
-      "We build scalable websites, web apps, and mobile applications tailored precisely to your business goals.",
+      "Custom websites, web applications, and mobile products architected for speed, reliability, and long-term business growth.",
     icon: null,
     image_url: null,
     sort_order: 3,
@@ -68,7 +67,7 @@ const defaultProjects: Project[] = [
     slug: "zalyx-ledger",
     name: "Zalyx Ledger",
     one_liner:
-      "Zalyx Ledger help African business owners manage and track their business records seamlessly.",
+      "Zalyx Ledger helps African business owners manage and track their business records seamlessly.",
     service_tags: ["Branding Services", "Product Design", "Social Media Design"],
     thumbnail_url: "/assets/zalyx-ledger.png",
     featured: true,
@@ -78,7 +77,7 @@ const defaultProjects: Project[] = [
     id: "2",
     slug: "ravex",
     name: "Ravex",
-    one_liner: "A fintech product that help users easily pay utility bills",
+    one_liner: "A fintech product that helps users easily pay utility bills.",
     service_tags: ["Branding Services", "Social Media Design"],
     thumbnail_url: "/assets/ravex.png",
     featured: true,
@@ -92,7 +91,6 @@ async function getServices(): Promise<Service[]> {
       !process.env.NEXT_PUBLIC_SUPABASE_URL ||
       process.env.NEXT_PUBLIC_SUPABASE_URL.includes("placeholder")
     ) {
-      console.warn("[Supabase] NEXT_PUBLIC_SUPABASE_URL unconfigured, using defaultServices fallback.");
       return defaultServices;
     }
     const { data, error } = await supabase
@@ -100,14 +98,12 @@ async function getServices(): Promise<Service[]> {
       .select("*")
       .order("sort_order", { ascending: true });
 
-    if (error) {
-      console.error("[Supabase Error] getServices query failed:", error.message);
-      return [];
+    if (error || !data || data.length === 0) {
+      return defaultServices;
     }
-    return data || [];
-  } catch (err: unknown) {
-    console.error("[Supabase Exception] getServices error:", err instanceof Error ? err.message : err);
-    return [];
+    return data;
+  } catch {
+    return defaultServices;
   }
 }
 
@@ -117,7 +113,6 @@ async function getProjects(): Promise<Project[]> {
       !process.env.NEXT_PUBLIC_SUPABASE_URL ||
       process.env.NEXT_PUBLIC_SUPABASE_URL.includes("placeholder")
     ) {
-      console.warn("[Supabase] NEXT_PUBLIC_SUPABASE_URL unconfigured, using defaultProjects fallback.");
       return defaultProjects;
     }
     const { data, error } = await supabase
@@ -126,183 +121,93 @@ async function getProjects(): Promise<Project[]> {
       .eq("featured", true)
       .order("sort_order", { ascending: true });
 
-    if (error) {
-      console.error("[Supabase Error] getProjects query failed:", error.message);
-      return [];
+    if (error || !data || data.length === 0) {
+      return defaultProjects;
     }
-    return data || [];
-  } catch (err: unknown) {
-    console.error("[Supabase Exception] getProjects error:", err instanceof Error ? err.message : err);
-    return [];
+    return data;
+  } catch {
+    return defaultProjects;
   }
 }
 
 export default async function Home() {
-  const [services, projects, content] = await Promise.all([
+  const [services, projects, content, settings] = await Promise.all([
     getServices(),
     getProjects(),
     getSiteContentMap(),
+    getSiteSettings(),
   ]);
 
   const heroHeadline = content.hero_headline || DEFAULT_SITE_CONTENT.hero_headline;
   const heroSubhead = content.hero_subhead || DEFAULT_SITE_CONTENT.hero_subhead;
   const heroCtaText = content.hero_cta_text || DEFAULT_SITE_CONTENT.hero_cta_text;
-  const whoWeAreHeadline = content.who_we_are_headline || DEFAULT_SITE_CONTENT.who_we_are_headline;
-  const whoWeAreText = content.who_we_are_text || DEFAULT_SITE_CONTENT.who_we_are_text;
-  const whoWeAreImageUrl = content.who_we_are_image_url || DEFAULT_SITE_CONTENT.who_we_are_image_url;
+  const whoWeAreText =
+    content.who_we_are_text ||
+    "We build digital foundations that help businesses grow with intention. From brand strategy and identity design to custom software engineering, every system we craft makes your company visible, trusted, and infinitely scalable.";
+  const contactEmail = settings.email || DEFAULT_SITE_SETTINGS.email;
 
   return (
-    <main>
-      {/* Hero Section */}
+    <main className="w-full overflow-x-clip">
+      {/* ========== HERO (Light Editorial Grid) ========== */}
       <Reveal
         as="section"
-        className="hero relative w-full overflow-hidden flex flex-col items-center justify-center text-center pt-[92px] pb-[80px] max-sm:pt-[52px] max-sm:pb-[56px]"
+        className="relative w-full overflow-hidden flex flex-col items-center justify-center text-center pt-[176px] pb-[184px] max-lg:pt-[132px] max-lg:pb-[136px] max-sm:pt-[96px] max-sm:pb-[104px]"
       >
-        {/* Full-width Background Layer Edge-to-Edge with Smooth Bottom Fade */}
+        {/* Hairline Editorial Grid Backdrop */}
         <div
-          className="hero-bg-layer absolute inset-0 z-0 pointer-events-none select-none overflow-hidden"
+          className="hero-grid-bg absolute inset-0 z-0 pointer-events-none select-none"
           aria-hidden="true"
-          style={{
-            maskImage: "linear-gradient(to bottom, black 0%, black 72%, transparent 100%)",
-            WebkitMaskImage: "linear-gradient(to bottom, black 0%, black 72%, transparent 100%)",
-          }}
-        >
-          <Image
-            src="/assets/horode-hero-bg.png"
-            alt=""
-            fill
-            priority
-            quality={90}
-            sizes="100vw"
-            className="object-cover object-bottom"
-          />
-          {/* Bottom gradient overlay so the Services section starts cleanly without seam */}
-          <div className="absolute inset-x-0 bottom-0 h-[140px] max-sm:h-[80px] bg-gradient-to-t from-[var(--bg,#050505)] via-[var(--bg,#050505)]/70 to-transparent" />
-        </div>
+        />
 
-        <div className="section-shell relative z-10 flex flex-col items-center text-center w-full">
-          <div className="hero-copy relative z-10 max-w-[960px] mx-auto flex flex-col items-center text-center">
-            <h1
-              id="hero-title"
-              className="max-w-[900px] mx-auto m-0 mb-[28px] text-[var(--color-ink)] text-[clamp(46px,5.2vw,80px)] max-sm:text-[38px] max-[430px]:text-[32px] font-bold leading-[1.08] tracking-normal text-center"
-            >
-              {heroHeadline}
-            </h1>
-            <p className="max-w-[620px] mx-auto m-0 mb-[40px] text-[var(--color-text)] text-[19px] max-sm:text-[16px] leading-[1.45] text-center">
-              {heroSubhead}
-            </p>
-            <Button
-              variant="hero"
-              href="/contact"
-              className="hero-cta-btn min-h-[76px] py-[24px] px-[36px] text-[17px] max-sm:min-h-[62px] max-sm:py-[18px] max-sm:px-[26px] max-sm:text-[14px]"
-            >
-              {heroCtaText}
-            </Button>
-          </div>
-
-          {/* Looping Work Showcase Carousel Video on Top of the Gradient */}
-          <div className="hero-video-wrapper relative z-20 w-full max-w-[960px] mx-auto mt-[48px] max-sm:mt-[36px] px-[16px] max-sm:px-0 flex justify-center">
-            <HeroCarouselVideo className="w-full max-w-[880px] max-sm:w-[90vw]" />
-          </div>
-        </div>
-      </Reveal>
-
-      {/* Services Section */}
-      <Reveal
-        as="section"
-        id="services"
-        className="services section-shell pt-[132px] max-sm:pt-[92px]"
-      >
-        <EyebrowLabel className="mx-auto mb-[32px]">
-          Our Services
-        </EyebrowLabel>
-        <h2
-          id="services-title"
-          className="max-w-[720px] mx-auto text-center text-[clamp(40px,4vw,64px)] max-sm:text-[38px] max-[430px]:text-[32px] font-medium leading-[1.1] tracking-normal"
-        >
-          The Systems Behind Your Next Level
-        </h2>
-
-        <div className="service-grid grid grid-cols-3 gap-[18px] mt-[52px] max-lg:grid-cols-1 max-sm:mt-[34px]">
-          {services.map((service, index) => (
-            <Reveal key={service.id || service.slug} delay={index * 0.1}>
-              <ServiceCard
-                title={service.name}
-                description={service.one_liner || ""}
-                icon={service.icon}
-                iconType={service.icon_type}
-                href={`/services/${service.slug}`}
-              />
-            </Reveal>
-          ))}
-        </div>
-      </Reveal>
-
-      {/* About Section */}
-      <Reveal
-        as="section"
-        id="about"
-        className="about section-shell grid grid-cols-2 gap-[80px] items-center pt-[180px] max-lg:grid-cols-1 max-lg:gap-[36px] max-sm:pt-[92px]"
-      >
-        <div className="max-w-[560px]">
-          <EyebrowLabel className="mb-[26px]">Who We Are</EyebrowLabel>
-          <h2
-            id="about-title"
-            className="m-0 mb-[24px] text-[clamp(42px,4vw,63px)] max-sm:text-[38px] max-[430px]:text-[32px] font-medium leading-[1.08] tracking-normal"
+        <div className="section-shell relative z-10 flex flex-col items-center text-center">
+          <h1
+            id="hero-title"
+            className="max-w-[780px] mx-auto m-0 mb-[22px] text-[#0b0c0c] text-[clamp(38px,5.2vw,68px)] max-sm:text-[36px] max-[400px]:text-[31px] font-bold leading-[1.06] tracking-[-0.03em]"
           >
-            {whoWeAreHeadline}
-          </h2>
-          <p className="m-0 mb-[24px] text-[var(--color-text)] text-[16px] leading-[1.55]">
-            {whoWeAreText}
+            {heroHeadline}
+          </h1>
+
+          <p className="max-w-[540px] mx-auto m-0 mb-[36px] text-[var(--text)] text-[clamp(16px,1.4vw,19px)] leading-[1.5]">
+            {heroSubhead}
           </p>
-          <a
-            href="/about"
-            className="text-[var(--color-ink)] text-[13px] font-bold inline-flex items-center gap-1 hover:underline"
-          >
-            Learn more about our studio <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
-          </a>
-        </div>
 
-        <div className="relative w-full aspect-[4/3] min-h-[320px] rounded-[var(--radius-lg)] border border-[var(--border)] bg-[var(--card-bg)] flex flex-col items-center justify-center p-[32px] overflow-hidden shadow-sm">
-          {whoWeAreImageUrl ? (
-            <img
-              src={whoWeAreImageUrl}
-              alt="Who We Are - Horode Studio"
-              className="absolute inset-0 w-full h-full object-cover rounded-[var(--radius-lg)]"
-            />
-          ) : (
-            <div className="flex flex-col items-center justify-center space-y-[12px] text-[var(--color-muted)] text-center">
-              <div className="w-[52px] h-[52px] rounded-full bg-[#141416] border border-[var(--border)] flex items-center justify-center text-white font-bold text-[20px] shadow-xs">
-                H
-              </div>
-              <span className="text-[13px] font-semibold tracking-wider uppercase text-[var(--color-ink)]">
-                Horode Design Studio
-              </span>
-              <span className="text-[12px] text-[var(--color-text)]">
-                Integrated Brand & Software Systems
-              </span>
-            </div>
-          )}
+          <Button
+            variant="hero"
+            href="/contact"
+            className="min-h-[72px] px-[48px] text-[18px] font-semibold tracking-[-0.01em] max-sm:min-h-[60px] max-sm:px-[36px] max-sm:text-[16px]"
+          >
+            {heroCtaText}
+          </Button>
         </div>
       </Reveal>
 
-      {/* Selected Works Section */}
+      {/* ========== SELECTED PROJECTS ========== */}
       <Reveal
         as="section"
         id="works"
-        className="works section-shell pt-[172px] max-sm:pt-[92px]"
+        className="section-shell pt-[56px] pb-[64px] max-sm:pt-[32px] max-sm:pb-[40px]"
       >
-        <EyebrowLabel className="mb-[28px]">Our Works</EyebrowLabel>
-        <h2
-          id="works-title"
-          className="m-0 text-[clamp(42px,4vw,63px)] max-sm:text-[38px] max-[430px]:text-[32px] font-medium leading-[1.08] tracking-normal"
-        >
-          Selected Projects
-        </h2>
+        <div className="flex items-end justify-between gap-[20px] mb-[36px] max-sm:flex-col max-sm:items-start max-sm:gap-[10px]">
+          <div>
+            <EyebrowLabel className="mb-[10px]">Our Works</EyebrowLabel>
+            <h2
+              id="works-title"
+              className="m-0 text-[clamp(32px,3.6vw,48px)] font-medium leading-[1.1] tracking-[-0.025em] text-[#0b0c0c]"
+            >
+              Selected Projects
+            </h2>
+          </div>
+          <Link
+            href="/work"
+            className="editorial-link text-[14px] font-medium text-[#0b0c0c]"
+          >
+            View all work →
+          </Link>
+        </div>
 
-        <div className="project-grid grid grid-cols-2 gap-[62px] mt-[38px] max-lg:grid-cols-1 max-sm:gap-[44px]">
+        <div className="grid grid-cols-2 gap-x-[28px] gap-y-[48px] max-md:grid-cols-1 max-md:gap-y-[40px]">
           {projects.map((project, index) => (
-            <Reveal key={project.id || project.slug} delay={index * 0.1}>
+            <Reveal key={project.id || project.slug} delay={index * 0.08}>
               <ProjectCard
                 title={project.name}
                 description={project.one_liner || ""}
@@ -316,44 +221,66 @@ export default async function Home() {
         </div>
       </Reveal>
 
-      {/* Contact Section */}
-      <Reveal
-        as="section"
-        id="contact"
-        className="contact section-shell pt-[285px] pb-[168px] max-sm:pt-[115px] max-sm:pb-[90px]"
+      {/* ========== SERVICES (Surce-style Numbered Rows — Option A) ========== */}
+      <EditorialServicesSection services={services} />
+
+      {/* ========== ABOUT (LankyJo Scroll-Fill Statement) ========== */}
+      <section
+        id="about"
+        className="w-full border-t border-[var(--border-strong)] py-[112px] max-lg:py-[84px] max-sm:py-[64px]"
       >
-        <h2
-          id="contact-title"
-          className="max-w-[720px] mx-auto text-center text-[clamp(40px,4vw,64px)] max-sm:text-[38px] max-[430px]:text-[32px] font-medium leading-[1.1] tracking-normal"
-        >
-          Have a project in mind?{" "}
-          <span className="block">Let's create greatness</span>
-        </h2>
+        <div className="section-shell grid grid-cols-[minmax(200px,360px)_minmax(0,1fr)] gap-[48px] items-start max-lg:grid-cols-1 max-lg:gap-[28px]">
+          <div>
+            <h2
+              id="about-title"
+              className="m-0 text-[clamp(44px,4.5vw,60px)] font-semibold leading-[1.02] tracking-[-0.03em] text-[#0b0c0c]"
+            >
+              About
+            </h2>
+            <p className="m-0 mt-[14px] text-[14px] leading-[1.45] text-[var(--text)]">
+              We create solutions.
+              <br />
+              We build systems.
+            </p>
+          </div>
 
-        <div className="contact-layout grid grid-cols-[440px_minmax(0,1fr)] gap-[90px] items-start mt-[72px] max-lg:grid-cols-1 max-lg:gap-[42px] max-sm:mt-[48px]">
-          <aside className="next-step">
-            <h3 className="m-0 mb-[26px] text-[24px] font-semibold">
-              What next?
-            </h3>
-            <ol className="max-w-[390px] m-0 p-0 text-[var(--color-text)] text-[14px] leading-[1.72] list-inside">
-              <li>
-                We will reach out to you within one business day to discuss the
-                next steps.
-              </li>
-              <li>
-                If necessary, we will sign the NDA and begin the project
-                discussion.
-              </li>
-              <li>
-                Our team of experts will analyze your requirements and make
-                recommendations on the best ways to bring your concept to life.
-              </li>
-            </ol>
-          </aside>
-
-          <HomeContactForm />
+          <div className="flex flex-col gap-[32px]">
+            <ScrollFillStatement text={whoWeAreText} />
+            <div>
+              <Link
+                href="/about"
+                className="editorial-link text-[15px] font-medium text-[#0b0c0c]"
+              >
+                Learn more about Horode →
+              </Link>
+            </div>
+          </div>
         </div>
-      </Reveal>
+      </section>
+
+      {/* ========== CONTACT (LankyJo Conversational Inline Form) ========== */}
+      <section
+        id="contact"
+        className="w-full border-t border-[var(--border-strong)] bg-white py-[128px] max-lg:py-[92px] max-sm:py-[72px]"
+      >
+        <div className="section-shell grid grid-cols-[minmax(200px,360px)_minmax(0,1fr)] gap-[48px] items-start max-lg:grid-cols-1 max-lg:gap-[36px]">
+          <div>
+            <h2
+              id="contact-title"
+              className="m-0 text-[clamp(44px,4.5vw,60px)] font-semibold leading-[1.02] tracking-[-0.03em] text-[#0b0c0c]"
+            >
+              Contact
+            </h2>
+            <p className="m-0 mt-[12px] text-[14px] leading-[1.45] text-[var(--text)]">
+              We create solutions,
+              <br />
+              we build systems.
+            </p>
+          </div>
+
+          <InlineContactForm email={contactEmail} />
+        </div>
+      </section>
     </main>
   );
 }

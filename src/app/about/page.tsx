@@ -95,7 +95,7 @@ export default async function AboutPage() {
           <Reveal delay={0}>
             <div className="p-[42px] border border-[var(--border)] rounded-[var(--radius-md)] bg-[var(--card-bg)] flex flex-col justify-between max-sm:p-[28px] h-full">
               <div>
-                <div className="w-[56px] h-[56px] rounded-full bg-white text-black flex items-center justify-center font-bold text-[18px] mb-[24px]">
+                <div className="w-[56px] h-[56px] rounded-full bg-[#0b0c0c] text-white flex items-center justify-center font-bold text-[18px] mb-[24px]">
                   T
                 </div>
                 <h3 className="m-0 text-[24px] font-bold text-[var(--color-ink)]">
@@ -117,7 +117,7 @@ export default async function AboutPage() {
           <Reveal delay={0.1}>
             <div className="p-[42px] border border-[var(--border)] rounded-[var(--radius-md)] bg-[var(--card-bg)] flex flex-col justify-between max-sm:p-[28px] h-full">
               <div>
-                <div className="w-[56px] h-[56px] rounded-full bg-[#141416] border border-[var(--border)] text-white flex items-center justify-center font-bold text-[18px] mb-[24px]">
+                <div className="w-[56px] h-[56px] rounded-full bg-[#f4f5f5] border border-[var(--border)] text-[#0b0c0c] flex items-center justify-center font-bold text-[18px] mb-[24px]">
                   H
                 </div>
                 <h3 className="m-0 text-[24px] font-bold text-[var(--color-ink)]">

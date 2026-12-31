@@ -2,7 +2,7 @@ import React from "react";
 import type { Metadata } from "next";
 import { EyebrowLabel } from "@/components/ui/EyebrowLabel";
 import { Button } from "@/components/ui/Button";
-import { ServiceCard } from "@/components/ui/ServiceCard";
+import { EditorialServicesSection } from "@/components/home/EditorialServicesSection";
 import { Reveal } from "@/components/ui/Reveal";
 import { supabase, Service, getSiteContentMap, DEFAULT_SITE_CONTENT } from "@/lib/supabase";
 
@@ -18,7 +18,7 @@ const defaultServices: Service[] = [
     slug: "branding-strategy",
     name: "Branding & Strategy",
     one_liner:
-      "We craft brand identities and positioning systems that make your business clear, premium, and impossible to ignore.",
+      "Positioning, visual identity, messaging, and brand guidelines engineered to make your business clear, premium, and impossible to ignore.",
     icon: "Sparkles",
     icon_type: "lucide",
     image_url: null,
@@ -29,7 +29,7 @@ const defaultServices: Service[] = [
     slug: "ui-ux-design",
     name: "UI/UX Design",
     one_liner:
-      "We bring expertise in all stages of design, from research to polished prototypes.",
+      "User research, wireframes, design systems, and interactive prototypes — built with obsessive attention to clarity, hierarchy, and flow.",
     icon: "LayoutGrid",
     icon_type: "lucide",
     image_url: null,
@@ -40,7 +40,7 @@ const defaultServices: Service[] = [
     slug: "software-app-dev",
     name: "Software & App Dev",
     one_liner:
-      "We build scalable websites, web apps, and mobile applications tailored precisely to your business goals.",
+      "Custom websites, web applications, and mobile products architected for speed, reliability, and long-term business growth.",
     icon: "Code2",
     icon_type: "lucide",
     image_url: null,
@@ -54,7 +54,6 @@ async function getServices(): Promise<Service[]> {
       !process.env.NEXT_PUBLIC_SUPABASE_URL ||
       process.env.NEXT_PUBLIC_SUPABASE_URL.includes("placeholder")
     ) {
-      console.warn("[Supabase] NEXT_PUBLIC_SUPABASE_URL unconfigured, using defaultServices fallback.");
       return defaultServices;
     }
     const { data, error } = await supabase
@@ -62,14 +61,12 @@ async function getServices(): Promise<Service[]> {
       .select("*")
       .order("sort_order", { ascending: true });
 
-    if (error) {
-      console.error("[Supabase Error] getServices query failed:", error.message);
-      return [];
+    if (error || !data || data.length === 0) {
+      return defaultServices;
     }
-    return data || [];
-  } catch (err: unknown) {
-    console.error("[Supabase Exception] getServices error:", err instanceof Error ? err.message : err);
-    return [];
+    return data;
+  } catch {
+    return defaultServices;
   }
 }
 
@@ -86,47 +83,38 @@ export default async function ServicesPage() {
   const ctaText = content.services_cta_text || DEFAULT_SITE_CONTENT.services_cta_text;
 
   return (
-    <main className="py-[60px] max-sm:py-[36px]">
+    <main className="py-[72px] max-sm:py-[44px]">
       {/* Header Section */}
       <Reveal as="section" className="services-header section-shell text-center">
-        <EyebrowLabel className="mx-auto mb-[32px]">
+        <EyebrowLabel className="mx-auto mb-[20px]">
           {introEyebrow}
         </EyebrowLabel>
-        <h1 className="max-w-[840px] mx-auto m-0 text-[clamp(44px,4.5vw,72px)] max-sm:text-[42px] max-[430px]:text-[32px] font-bold leading-[1.08] text-[var(--color-ink)] tracking-normal">
+        <h1 className="max-w-[780px] mx-auto m-0 text-[clamp(38px,4.8vw,64px)] max-sm:text-[34px] font-bold leading-[1.08] tracking-[-0.03em] text-[#0b0c0c]">
           {introHeading}
         </h1>
-        <p className="max-w-[620px] mx-auto mt-[24px] mb-0 text-[var(--color-text)] text-[18px] max-sm:text-[15px] leading-[1.4]">
+        <p className="max-w-[580px] mx-auto mt-[20px] mb-0 text-[var(--text)] text-[17px] max-sm:text-[15px] leading-[1.5]">
           {introSubhead}
         </p>
       </Reveal>
 
-      {/* Services Grid */}
-      <Reveal as="section" className="services-grid-section section-shell pt-[72px] max-sm:pt-[48px]">
-        <div className="service-grid grid grid-cols-3 gap-[18px] max-lg:grid-cols-1">
-          {services.map((service, index) => (
-            <Reveal key={service.id || service.slug} delay={index * 0.1}>
-              <ServiceCard
-                title={service.name}
-                description={service.one_liner || ""}
-                icon={service.icon}
-                iconType={service.icon_type}
-                href={`/services/${service.slug}`}
-              />
-            </Reveal>
-          ))}
-        </div>
-      </Reveal>
+      {/* Surce-style Numbered Services Rows */}
+      <EditorialServicesSection
+        services={services}
+        eyebrow="CAPABILITIES"
+        subtitle="Scroll to explore how we work"
+        className="pt-[64px]"
+      />
 
       {/* CTA Section */}
-      <Reveal as="section" className="services-cta section-shell pt-[140px] pb-[60px] text-center max-sm:pt-[90px]">
-        <div className="max-w-[720px] mx-auto p-[64px_36px] border border-[var(--border)] rounded-[var(--radius-lg)] bg-[var(--card-bg)] max-sm:p-[42px_24px]">
-          <h2 className="m-0 text-[clamp(32px,3.5vw,48px)] font-bold text-[var(--color-ink)] leading-[1.15]">
+      <Reveal as="section" className="services-cta section-shell pt-[110px] pb-[40px] text-center max-sm:pt-[72px]">
+        <div className="max-w-[720px] mx-auto p-[56px_36px] border border-[var(--border)] rounded-[var(--radius-lg)] bg-[var(--paper)] max-sm:p-[36px_22px]">
+          <h2 className="m-0 text-[clamp(28px,3.2vw,42px)] font-semibold tracking-[-0.025em] text-[#0b0c0c] leading-[1.15]">
             {ctaTitle}
           </h2>
-          <p className="max-w-[500px] mx-auto mt-[18px] mb-[36px] text-[var(--color-text)] text-[15px] leading-[1.5]">
+          <p className="max-w-[480px] mx-auto mt-[16px] mb-[32px] text-[var(--text)] text-[15px] leading-[1.55]">
             {ctaText}
           </p>
-          <Button variant="outline" href="/contact" className="min-h-[58px] px-[32px]">
+          <Button variant="filled" href="/contact" className="min-h-[52px] px-[32px] rounded-none">
             Book Free Consultation
           </Button>
         </div>
