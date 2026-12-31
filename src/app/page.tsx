@@ -167,7 +167,7 @@ export default async function Home() {
             {heroHeadline}
           </h1>
 
-          <p className="max-w-[540px] mx-auto m-0 mb-[108px] max-sm:mb-[72px] text-[var(--text)] text-[clamp(16px,1.4vw,19px)] leading-[1.5]">
+          <p className="max-w-[540px] mx-auto m-0 mb-[36px] max-sm:mb-[28px] text-[var(--text)] text-[clamp(16px,1.4vw,19px)] leading-[1.5]">
             {heroSubhead}
           </p>
 
