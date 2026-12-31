@@ -174,7 +174,7 @@ export default async function Home() {
           <Button
             variant="hero"
             href="/contact"
-            className="min-h-[72px] px-[48px] text-[18px] font-semibold tracking-[-0.01em] max-sm:min-h-[60px] max-sm:px-[36px] max-sm:text-[16px]"
+            className="min-h-[92px] px-[60px] text-[clamp(20px,2vw,28px)] font-medium tracking-[-0.015em] max-md:min-h-[78px] max-md:px-[46px] max-md:text-[20px] max-sm:min-h-[66px] max-sm:px-[34px] max-sm:text-[17px]"
           >
             {heroCtaText}
           </Button>

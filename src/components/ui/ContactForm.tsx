@@ -298,7 +298,7 @@ function ContactFormInner() {
           <span aria-hidden="true">◎</span> Attach files (2 Files max - 5MB each)
         </label>
         <button
-          className="px-[34px] py-[14px] bg-[#0b0c0c] text-white text-[14px] font-medium rounded-none hover:bg-[#1f2022] transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed max-sm:w-full"
+          className="px-[34px] py-[14px] bg-[#0b0c0c] text-white text-[14px] font-medium rounded-full hover:bg-[#1f2022] transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed max-sm:w-full"
           type="submit"
           disabled={submitStatus === "submitting"}
         >

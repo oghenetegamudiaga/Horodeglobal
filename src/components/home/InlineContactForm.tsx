@@ -68,7 +68,7 @@ export function InlineContactForm({
             setStatus("idle");
             setFeedback("");
           }}
-          className="px-[28px] py-[14px] bg-[#0b0c0c] text-white text-[15px] font-medium hover:bg-[#1f2022] transition-colors cursor-pointer"
+          className="px-[28px] py-[14px] bg-[#0b0c0c] text-white text-[15px] font-medium rounded-full hover:bg-[#1f2022] transition-colors cursor-pointer"
         >
           Send another message
         </button>
@@ -137,7 +137,7 @@ export function InlineContactForm({
         <button
           type="submit"
           disabled={status === "submitting"}
-          className="px-[34px] py-[16px] bg-[#0b0c0c] text-white text-[16px] font-medium rounded-none hover:bg-[#1f2022] active:scale-[0.98] transition-all disabled:opacity-50 cursor-pointer max-sm:w-full"
+          className="px-[36px] py-[15px] bg-[#0b0c0c] text-white text-[16px] font-medium rounded-full hover:bg-[#1f2022] active:scale-[0.98] transition-all disabled:opacity-50 cursor-pointer max-sm:w-full"
         >
           {status === "submitting" ? "Sending..." : "Send"}
         </button>

@@ -171,8 +171,8 @@ textarea {
 
 .tega-btn-hero,
 .hero-cta-btn {
-  border: 1px solid #0b0c0c;
-  background: #ffffff;
+  border: 2px solid #0b0c0c;
+  background: transparent;
   color: #0b0c0c;
   font-weight: 500;
 }
