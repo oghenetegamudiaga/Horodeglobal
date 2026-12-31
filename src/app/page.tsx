@@ -151,7 +151,7 @@ export default async function Home() {
       {/* ========== HERO (Light Editorial Grid) ========== */}
       <Reveal
         as="section"
-        className="relative w-full overflow-hidden flex flex-col items-center justify-center text-center pt-[176px] pb-[184px] max-lg:pt-[132px] max-lg:pb-[136px] max-sm:pt-[96px] max-sm:pb-[104px]"
+        className="relative w-full overflow-hidden flex flex-col items-center justify-center text-center pt-[212px] pb-[224px] max-lg:pt-[152px] max-lg:pb-[160px] max-sm:pt-[112px] max-sm:pb-[120px]"
       >
         {/* Hairline Editorial Grid Backdrop */}
         <div
@@ -167,14 +167,14 @@ export default async function Home() {
             {heroHeadline}
           </h1>
 
-          <p className="max-w-[540px] mx-auto m-0 mb-[36px] text-[var(--text)] text-[clamp(16px,1.4vw,19px)] leading-[1.5]">
+          <p className="max-w-[540px] mx-auto m-0 mb-[108px] max-sm:mb-[72px] text-[var(--text)] text-[clamp(16px,1.4vw,19px)] leading-[1.5]">
             {heroSubhead}
           </p>
 
           <Button
             variant="hero"
             href="/contact"
-            className="min-h-[92px] px-[60px] text-[clamp(20px,2vw,28px)] font-medium tracking-[-0.015em] max-md:min-h-[78px] max-md:px-[46px] max-md:text-[20px] max-sm:min-h-[66px] max-sm:px-[34px] max-sm:text-[17px]"
+            className="py-[32px] px-[68px] text-[clamp(20px,2vw,28px)] font-medium tracking-[-0.015em] max-md:py-[24px] max-md:px-[50px] max-md:text-[20px] max-sm:py-[20px] max-sm:px-[36px] max-sm:text-[17px]"
           >
             {heroCtaText}
           </Button>
